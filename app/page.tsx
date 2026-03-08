@@ -1,65 +1,223 @@
-import Image from "next/image";
+'use client';
+
+import { useState } from 'react';
+import { Download, Calculator, FileSpreadsheet, FileText, BarChart3 } from 'lucide-react';
+import InputForm from '@/app/components/InputForm';
+import RepaymentTable from '@/app/components/RepaymentTable';
+import RepaymentChart from '@/app/components/RepaymentChart';
+import ScenarioComparison from '@/app/components/ScenarioComparison';
+import { Asset, Liability, MonthlyIncomeExpense, RepaymentPlan } from '@/app/types';
+import { calculateRepaymentPlan, calculateScenarios } from '@/app/utils/calculator';
+import { exportToExcel, exportToPDF, exportScenariosToExcel } from '@/app/utils/export';
+
+type View = 'input' | 'plan' | 'chart' | 'comparison';
 
 export default function Home() {
+  const [currentView, setCurrentView] = useState<View>('input');
+  const [plan, setPlan] = useState<RepaymentPlan | null>(null);
+  const [scenarios, setScenarios] = useState<RepaymentPlan[]>([]);
+  const [inputData, setInputData] = useState<{
+    assets: Asset[];
+    liabilities: Liability[];
+    incomeExpense: MonthlyIncomeExpense;
+  } | null>(null);
+
+  const handleFormSubmit = (data: {
+    assets: Asset[];
+    liabilities: Liability[];
+    incomeExpense: MonthlyIncomeExpense;
+  }) => {
+    setInputData(data);
+
+    // 计算默认方案
+    const startMonth = new Date().toISOString().slice(0, 7);
+    const calculatedPlan = calculateRepaymentPlan(
+      data.assets,
+      data.liabilities,
+      data.incomeExpense,
+      startMonth
+    );
+
+    // 计算多个方案对比
+    const calculatedScenarios = calculateScenarios(
+      data.assets,
+      data.liabilities,
+      data.incomeExpense,
+      startMonth
+    );
+
+    setPlan(calculatedPlan);
+    setScenarios(calculatedScenarios);
+    setCurrentView('comparison'); // 默认显示方案对比
+  };
+
+  const handleExportExcel = () => {
+    if (plan) {
+      exportToExcel(plan);
+    }
+  };
+
+  const handleExportPDF = () => {
+    if (plan) {
+      exportToPDF(plan);
+    }
+  };
+
+  const handleExportScenarios = () => {
+    if (scenarios.length > 0) {
+      exportScenariosToExcel(scenarios);
+    }
+  };
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100">
+      {/* 顶部导航 */}
+      <nav className="bg-white shadow-sm border-b border-gray-200">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex justify-between items-center h-16">
+            <div className="flex items-center gap-3">
+              <Calculator className="w-8 h-8 text-blue-600" />
+              <h1 className="text-xl font-bold text-gray-900">个人资产助手</h1>
+            </div>
+            {plan && (
+              <div className="flex gap-2">
+                <button
+                  onClick={() => setCurrentView('comparison')}
+                  className={`px-4 py-2 rounded-md text-sm font-medium transition ${
+                    currentView === 'comparison'
+                      ? 'bg-blue-600 text-white'
+                      : 'text-gray-700 hover:bg-gray-100'
+                  }`}
+                >
+                  方案对比
+                </button>
+                <button
+                  onClick={() => setCurrentView('plan')}
+                  className={`px-4 py-2 rounded-md text-sm font-medium transition ${
+                    currentView === 'plan'
+                      ? 'bg-blue-600 text-white'
+                      : 'text-gray-700 hover:bg-gray-100'
+                  }`}
+                >
+                  还款计划
+                </button>
+                <button
+                  onClick={() => setCurrentView('chart')}
+                  className={`px-4 py-2 rounded-md text-sm font-medium transition ${
+                    currentView === 'chart'
+                      ? 'bg-blue-600 text-white'
+                      : 'text-gray-700 hover:bg-gray-100'
+                  }`}
+                >
+                  图表分析
+                </button>
+              </div>
+            )}
+          </div>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
+      </nav>
+
+      {/* 主内容区 */}
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        {currentView === 'input' && (
+          <div className="max-w-4xl mx-auto">
+            <div className="mb-8 text-center">
+              <h2 className="text-3xl font-bold text-gray-900 mb-2">
+                输入您的财务信息
+              </h2>
+              <p className="text-gray-600">
+                填写资产、负债和收支信息，我们将为您生成详细的还款计划
+              </p>
+            </div>
+            <InputForm onSubmit={handleFormSubmit} />
+          </div>
+        )}
+
+        {currentView === 'plan' && plan && (
+          <div className="space-y-6">
+            {/* 导出按钮 */}
+            <div className="flex gap-3 justify-end">
+              <button
+                onClick={handleExportExcel}
+                className="flex items-center gap-2 px-4 py-2 bg-green-600 text-white rounded-md hover:bg-green-700 transition"
+              >
+                <FileSpreadsheet className="w-4 h-4" />
+                导出 Excel
+              </button>
+              <button
+                onClick={handleExportPDF}
+                className="flex items-center gap-2 px-4 py-2 bg-red-600 text-white rounded-md hover:bg-red-700 transition"
+              >
+                <FileText className="w-4 h-4" />
+                导出 PDF
+              </button>
+              <button
+                onClick={() => setCurrentView('input')}
+                className="flex items-center gap-2 px-4 py-2 bg-gray-600 text-white rounded-md hover:bg-gray-700 transition"
+              >
+                <Calculator className="w-4 h-4" />
+                重新计算
+              </button>
+            </div>
+
+            {/* 还款计划表格 */}
+            <RepaymentTable plan={plan} />
+          </div>
+        )}
+
+        {currentView === 'chart' && plan && (
+          <div className="space-y-6">
+            {/* 导出按钮 */}
+            <div className="flex gap-3 justify-end">
+              <button
+                onClick={() => setCurrentView('input')}
+                className="flex items-center gap-2 px-4 py-2 bg-gray-600 text-white rounded-md hover:bg-gray-700 transition"
+              >
+                <Calculator className="w-4 h-4" />
+                重新计算
+              </button>
+            </div>
+
+            {/* 图表展示 */}
+            <RepaymentChart plan={plan} />
+          </div>
+        )}
+
+        {currentView === 'comparison' && scenarios.length > 0 && (
+          <div className="space-y-6">
+            {/* 导出按钮 */}
+            <div className="flex gap-3 justify-end">
+              <button
+                onClick={handleExportScenarios}
+                className="flex items-center gap-2 px-4 py-2 bg-green-600 text-white rounded-md hover:bg-green-700 transition"
+              >
+                <Download className="w-4 h-4" />
+                导出所有方案
+              </button>
+              <button
+                onClick={() => setCurrentView('input')}
+                className="flex items-center gap-2 px-4 py-2 bg-gray-600 text-white rounded-md hover:bg-gray-700 transition"
+              >
+                <Calculator className="w-4 h-4" />
+                重新计算
+              </button>
+            </div>
+
+            {/* 方案对比 */}
+            <ScenarioComparison scenarios={scenarios} />
+          </div>
+        )}
       </main>
+
+      {/* 页脚 */}
+      <footer className="bg-white border-t border-gray-200 mt-12">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+          <div className="text-center text-sm text-gray-600">
+            <p>个人资产助手 - 帮助您管理资产、规划财务、追踪还款进度，实现财富自由</p>
+            <p className="mt-1">数据仅供参考，请根据实际情况调整还款计划</p>
+          </div>
+        </div>
+      </footer>
     </div>
   );
 }

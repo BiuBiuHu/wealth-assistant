@@ -1,36 +1,81 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# 债务还款计算器
 
-## Getting Started
+一个帮助您规划和可视化债务还款计划的 Web 应用程序。
 
-First, run the development server:
+## 功能特点
+
+- 资产/负债管理：灵活录入各类资产和负债信息
+- 还款计划计算：自动计算每月还款进度
+- 可视化图表：直观展示负债余额趋势和还款进度
+- 多方案对比：对比保守、推荐、激进三种还款方案
+- 导出功能：支持导出 Excel 和 PDF 格式的还款计划
+- 精美界面：基于 Tailwind CSS 的现代化 UI 设计
+
+## 技术栈
+
+- 框架: Next.js 14 (App Router)
+- UI库: React 18
+- 样式: Tailwind CSS
+- 图表: Recharts
+- 导出: XLSX, jsPDF
+- 语言: TypeScript
+
+## 快速开始
+
+### 本地开发
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+访问 http://localhost:3000 查看应用。
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## 部署到 Vercel
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+### 通过 Vercel CLI
 
-## Learn More
+```bash
+npm i -g vercel
+vercel
+```
 
-To learn more about Next.js, take a look at the following resources:
+### 通过 Vercel 网站
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+1. 访问 vercel.com
+2. 导入此项目的 GitHub 仓库
+3. Vercel 会自动检测 Next.js 并进行部署
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## 使用说明
 
-## Deploy on Vercel
+1. 输入财务信息
+   - 添加您的所有资产
+   - 添加所有负债
+   - 设置月度收支
+   - 添加特殊收入
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+2. 查看还款方案
+   - 系统自动生成三种方案
+   - 对比不同方案的还款周期
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+3. 导出计划
+   - 导出为 PDF 或 Excel 格式
+
+## 演示数据
+
+基于您提供的财务状况：
+- 现金：32万
+- 股票：77万
+- 各类激励：15万
+- 外债回收：10万
+- 老婆支援：20万
+- 总负债：200万
+
+系统计算：
+- 推荐方案：2027年1月还清（10个月）
+- 激进方案：2026年12月还清（9个月）
+- 保守方案：2027年2月还清（11个月）
+
+## 许可证
+
+MIT
