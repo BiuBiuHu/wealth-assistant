@@ -67,6 +67,24 @@ export default function InputForm({ onSubmit }: InputFormProps) {
     }
   }, [assets, liabilities, incomeExpense, isClient]);
 
+  // 离开页面警告（防止数据丢失）
+  useEffect(() => {
+    const handleBeforeUnload = (e: BeforeUnloadEvent) => {
+      const hasUnsavedChanges =
+        JSON.stringify(assets) !== JSON.stringify(initialAssets) ||
+        JSON.stringify(liabilities) !== JSON.stringify(initialLiabilities) ||
+        JSON.stringify(incomeExpense) !== JSON.stringify(initialIncomeExpense);
+
+      if (hasUnsavedChanges) {
+        e.preventDefault();
+        e.returnValue = '';
+      }
+    };
+
+    window.addEventListener('beforeunload', handleBeforeUnload);
+    return () => window.removeEventListener('beforeunload', handleBeforeUnload);
+  }, [assets, liabilities, incomeExpense]);
+
   const addAsset = () => {
     setAssets(prevAssets => [
       ...prevAssets,
@@ -186,26 +204,35 @@ export default function InputForm({ onSubmit }: InputFormProps) {
             <div key={asset.id} className="flex gap-3 items-start">
               <input
                 type="text"
+                name={`asset-name-${asset.id}`}
                 value={asset.name}
                 onChange={e => updateAsset(asset.id, 'name', e.target.value)}
                 className="flex-1 px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-                placeholder="资产名称"
+                placeholder="资产名称…"
+                aria-label={`资产名称`}
+                autoComplete="off"
               />
               <div className="flex items-center gap-1">
                 <input
                   type="number"
+                  name={`asset-amount-${asset.id}`}
+                  inputMode="decimal"
                   value={yuanToWan(asset.amount)}
                   onChange={e => updateAsset(asset.id, 'amount', wanToYuan(Number(e.target.value)))}
                   className="w-28 px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  placeholder="金额"
+                  placeholder="金额…"
                   step="0.01"
+                  aria-label={`资产金额（万）`}
+                  autoComplete="off"
                 />
                 <span className="text-sm text-gray-500 whitespace-nowrap">万</span>
               </div>
               <select
+                name={`asset-type-${asset.id}`}
                 value={asset.type}
                 onChange={e => updateAsset(asset.id, 'type', e.target.value)}
                 className="w-32 px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                aria-label={`资产类型`}
               >
                 <option value="cash">现金</option>
                 <option value="stock">股票</option>
@@ -215,17 +242,20 @@ export default function InputForm({ onSubmit }: InputFormProps) {
               </select>
               <input
                 type="month"
+                name={`asset-date-${asset.id}`}
                 value={asset.availableDate || ''}
                 onChange={e => updateAsset(asset.id, 'availableDate', e.target.value)}
                 className="w-36 px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-                placeholder="可用日期"
+                placeholder="可用日期…"
+                aria-label={`资产可用日期`}
               />
               <button
                 type="button"
                 onClick={() => removeAsset(asset.id)}
                 className="p-2 text-red-600 hover:bg-red-50 rounded-md"
+                aria-label={`删除资产: ${asset.name}`}
               >
-                <Trash2 className="w-5 h-5" />
+                <Trash2 className="w-5 h-5" aria-hidden="true" />
               </button>
             </div>
           ))}
@@ -257,36 +287,48 @@ export default function InputForm({ onSubmit }: InputFormProps) {
             <div key={liability.id} className="flex gap-3 items-start">
               <input
                 type="text"
+                name={`liability-name-${liability.id}`}
                 value={liability.name}
                 onChange={e => updateLiability(liability.id, 'name', e.target.value)}
                 className="flex-1 px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-                placeholder="负债名称"
+                placeholder="负债名称…"
+                aria-label={`负债名称`}
+                autoComplete="off"
               />
               <div className="flex items-center gap-1">
                 <input
                   type="number"
+                  name={`liability-amount-${liability.id}`}
+                  inputMode="decimal"
                   value={yuanToWan(liability.amount)}
                   onChange={e => updateLiability(liability.id, 'amount', wanToYuan(Number(e.target.value)))}
                   className="w-28 px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  placeholder="金额"
+                  placeholder="金额…"
                   step="0.01"
+                  aria-label={`负债金额（万）`}
+                  autoComplete="off"
                 />
                 <span className="text-sm text-gray-500 whitespace-nowrap">万</span>
               </div>
               <input
                 type="number"
+                name={`liability-rate-${liability.id}`}
+                inputMode="decimal"
                 value={liability.interestRate || ''}
                 onChange={e => updateLiability(liability.id, 'interestRate', Number(e.target.value))}
                 className="w-32 px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-                placeholder="年利率%"
+                placeholder="年利率%…"
                 step="0.1"
+                aria-label={`负债年利率`}
+                autoComplete="off"
               />
               <button
                 type="button"
                 onClick={() => removeLiability(liability.id)}
                 className="p-2 text-red-600 hover:bg-red-50 rounded-md"
+                aria-label={`删除负债: ${liability.name}`}
               >
-                <Trash2 className="w-5 h-5" />
+                <Trash2 className="w-5 h-5" aria-hidden="true" />
               </button>
             </div>
           ))}
@@ -310,29 +352,39 @@ export default function InputForm({ onSubmit }: InputFormProps) {
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
+            <label htmlFor="monthly-income" className="block text-sm font-medium text-gray-700 mb-2">
               月税后收入
             </label>
             <input
+              id="monthly-income"
               type="number"
+              name="monthlyIncome"
+              inputMode="decimal"
               value={incomeExpense.monthlyIncome}
               onChange={e =>
                 setIncomeExpense({ ...incomeExpense, monthlyIncome: Number(e.target.value) })
               }
               className="w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+              placeholder="月税后收入金额…"
+              autoComplete="off"
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
+            <label htmlFor="monthly-expense" className="block text-sm font-medium text-gray-700 mb-2">
               月支出
             </label>
             <input
+              id="monthly-expense"
               type="number"
+              name="monthlyExpense"
+              inputMode="decimal"
               value={incomeExpense.monthlyExpense}
               onChange={e =>
                 setIncomeExpense({ ...incomeExpense, monthlyExpense: Number(e.target.value) })
               }
               className="w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+              placeholder="月支出金额…"
+              autoComplete="off"
             />
           </div>
         </div>
@@ -352,34 +404,44 @@ export default function InputForm({ onSubmit }: InputFormProps) {
               <div key={income.id} className="flex gap-3 items-start">
                 <input
                   type="text"
+                  name={`income-name-${income.id}`}
                   value={income.name}
                   onChange={e => updateSpecialIncome(income.id, 'name', e.target.value)}
                   className="flex-1 px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  placeholder="收入名称"
+                  placeholder="收入名称…"
+                  aria-label={`收入名称`}
+                  autoComplete="off"
                 />
                 <div className="flex items-center gap-1">
                   <input
                     type="number"
+                    name={`income-amount-${income.id}`}
+                    inputMode="decimal"
                     value={yuanToWan(income.amount)}
                     onChange={e => updateSpecialIncome(income.id, 'amount', wanToYuan(Number(e.target.value)))}
                     className="w-28 px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-                    placeholder="金额"
+                    placeholder="金额…"
                     step="0.01"
+                    aria-label={`收入金额（万）`}
+                    autoComplete="off"
                   />
                   <span className="text-sm text-gray-500 whitespace-nowrap">万</span>
                 </div>
                 <input
                   type="month"
+                  name={`income-month-${income.id}`}
                   value={income.month}
                   onChange={e => updateSpecialIncome(income.id, 'month', e.target.value)}
                   className="w-36 px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  aria-label={`收入月份`}
                 />
                 <button
                   type="button"
                   onClick={() => removeSpecialIncome(income.id)}
                   className="p-2 text-red-600 hover:bg-red-50 rounded-md"
+                  aria-label={`删除特殊收入: ${income.name}`}
                 >
-                  <Trash2 className="w-5 h-5" />
+                  <Trash2 className="w-5 h-5" aria-hidden="true" />
                 </button>
               </div>
             ))}

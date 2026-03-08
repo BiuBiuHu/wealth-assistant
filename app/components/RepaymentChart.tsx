@@ -33,8 +33,9 @@ export default function RepaymentChart({ plan }: RepaymentChartProps) {
     <div className="space-y-6">
       {/* 负债余额趋势图 */}
       <div className="bg-white rounded-lg shadow-md p-6">
-        <h3 className="text-lg font-semibold mb-4">负债余额趋势</h3>
-        <ResponsiveContainer width="100%" height={300}>
+        <h3 className="text-lg font-semibold mb-4 text-wrap: balance">负债余额趋势</h3>
+        <div role="img" aria-label={`负债余额趋势图：从 ${chartData[0]?.month || ''} 到 ${chartData[chartData.length - 1]?.month || ''}，显示负债变化趋势`}>
+          <ResponsiveContainer width="100%" height={300}>
           <LineChart data={chartData}>
             <CartesianGrid strokeDasharray="3 3" />
             <XAxis dataKey="month" label={{ value: '月份', position: 'insideBottom', offset: -5 }} />

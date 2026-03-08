@@ -10,17 +10,17 @@ export default function RepaymentTable({ plan }: RepaymentTableProps) {
   return (
     <div className="bg-white rounded-lg shadow-md overflow-hidden">
       <div className="px-6 py-4 border-b border-gray-200">
-        <h3 className="text-xl font-bold text-gray-900">{plan.name}</h3>
+        <h3 className="text-xl font-bold text-gray-900 text-wrap: balance">{plan.name}</h3>
         <div className="mt-2 grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
           <div>
             <div className="text-gray-600">总负债</div>
-            <div className="font-semibold text-gray-900">
+            <div className="font-semibold text-gray-900 tabular-nums">
               ¥{plan.totalDebt.toLocaleString()}
             </div>
           </div>
           <div>
             <div className="text-gray-600">月储蓄</div>
-            <div className="font-semibold text-gray-900">
+            <div className="font-semibold text-gray-900 tabular-nums">
               ¥{plan.monthlySavings.toLocaleString()}
             </div>
           </div>
@@ -30,7 +30,7 @@ export default function RepaymentTable({ plan }: RepaymentTableProps) {
           </div>
           <div>
             <div className="text-gray-600">总月数</div>
-            <div className="font-semibold text-gray-900">{plan.totalMonths}个月</div>
+            <div className="font-semibold text-gray-900 tabular-nums">{plan.totalMonths}个月</div>
           </div>
         </div>
       </div>
@@ -75,16 +75,16 @@ export default function RepaymentTable({ plan }: RepaymentTableProps) {
                   <td className="px-4 py-3 whitespace-nowrap text-sm font-medium text-gray-900">
                     {month.month}
                   </td>
-                  <td className="px-4 py-3 whitespace-nowrap text-sm text-right text-gray-900">
+                  <td className="px-4 py-3 whitespace-nowrap text-sm text-right text-gray-900 tabular-nums">
                     ¥{month.startingBalance.toLocaleString()}
                   </td>
-                  <td className="px-4 py-3 whitespace-nowrap text-sm text-right text-blue-600 font-semibold">
+                  <td className="px-4 py-3 whitespace-nowrap text-sm text-right text-blue-600 font-semibold tabular-nums">
                     ¥{month.payment.toLocaleString()}
                   </td>
-                  <td className="px-4 py-3 whitespace-nowrap text-sm text-right text-gray-900">
+                  <td className="px-4 py-3 whitespace-nowrap text-sm text-right text-gray-900 tabular-nums">
                     ¥{month.endingBalance.toLocaleString()}
                   </td>
-                  <td className="px-4 py-3 whitespace-nowrap text-sm text-right text-gray-900">
+                  <td className="px-4 py-3 whitespace-nowrap text-sm text-right text-gray-900 tabular-nums">
                     ¥{month.cumulativePayment.toLocaleString()}
                   </td>
                   <td className="px-4 py-3 whitespace-nowrap text-sm text-right">
@@ -95,11 +95,11 @@ export default function RepaymentTable({ plan }: RepaymentTableProps) {
                           style={{ width: `${progress}%` }}
                         />
                       </div>
-                      <span className="text-xs text-gray-600">{progress.toFixed(1)}%</span>
+                      <span className="text-xs text-gray-600 tabular-nums">{progress.toFixed(1)}%</span>
                     </div>
                   </td>
                   <td className="px-4 py-3 whitespace-nowrap text-sm text-gray-600">
-                    {month.notes || '-'}
+                    {month.notes || '—'}
                   </td>
                 </tr>
               );
