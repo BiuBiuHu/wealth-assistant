@@ -75,7 +75,7 @@ export function exportToPDF(plan: RepaymentPlan, filename: string = '还款计�
   let xPos = margin;
 
   doc.setFontSize(10);
-  doc.setFont(undefined, 'bold');
+  doc.setFont('helvetica', 'bold');
   headers.forEach((header, i) => {
     doc.text(header, xPos, yPos);
     xPos += colWidths[i];
@@ -83,7 +83,7 @@ export function exportToPDF(plan: RepaymentPlan, filename: string = '还款计�
   yPos += 8;
 
   // 表格数据
-  doc.setFont(undefined, 'normal');
+  doc.setFont('helvetica', 'normal');
   plan.months.forEach((month, index) => {
     // 检查是否需要新页面
     if (yPos > 270) {

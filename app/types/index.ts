@@ -17,10 +17,18 @@ export interface Liability {
   description?: string;
 }
 
+// 支出明细
+export interface Expense {
+  id: string;
+  name: string;
+  amount: number;
+}
+
 // 月度收支
 export interface MonthlyIncomeExpense {
   monthlyIncome: number; // 月税后收入
   monthlyExpense: number; // 月支出
+  expenses?: Expense[]; // 支出明细
   specialIncomes?: SpecialIncome[]; // 特殊收入
 }
 

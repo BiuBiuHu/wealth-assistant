@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Download, Calculator, FileSpreadsheet, FileText, BarChart3 } from 'lucide-react';
+import { Download, Calculator, FileSpreadsheet, FileText } from 'lucide-react';
 import InputForm from '@/app/components/InputForm';
 import RepaymentTable from '@/app/components/RepaymentTable';
 import RepaymentChart from '@/app/components/RepaymentChart';
@@ -70,63 +70,75 @@ export default function Home() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100">
+    <div className="min-h-screen" style={{ backgroundColor: '#FAFAF9' }}>
       {/* 顶部导航 */}
-      <nav className="bg-white shadow-sm border-b border-gray-200">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between items-center h-16">
-            <div className="flex items-center gap-3">
-              <Calculator className="w-8 h-8 text-blue-600" />
-              <h1 className="text-xl font-bold text-gray-900">个人资产助手</h1>
-            </div>
-            {plan && (
-              <div className="flex gap-2">
-                <button
-                  onClick={() => setCurrentView('comparison')}
-                  className={`px-4 py-2 rounded-md text-sm font-medium transition ${
-                    currentView === 'comparison'
-                      ? 'bg-blue-600 text-white'
-                      : 'text-gray-700 hover:bg-gray-100'
-                  }`}
-                >
-                  方案对比
-                </button>
-                <button
-                  onClick={() => setCurrentView('plan')}
-                  className={`px-4 py-2 rounded-md text-sm font-medium transition ${
-                    currentView === 'plan'
-                      ? 'bg-blue-600 text-white'
-                      : 'text-gray-700 hover:bg-gray-100'
-                  }`}
-                >
-                  还款计划
-                </button>
-                <button
-                  onClick={() => setCurrentView('chart')}
-                  className={`px-4 py-2 rounded-md text-sm font-medium transition ${
-                    currentView === 'chart'
-                      ? 'bg-blue-600 text-white'
-                      : 'text-gray-700 hover:bg-gray-100'
-                  }`}
-                >
-                  图表分析
-                </button>
+      <nav className="sticky top-0 z-50" style={{ backgroundColor: '#0F172A', borderBottom: '1px solid #334155' }}>
+        <div className="max-w-7xl mx-auto px-6 lg:px-16">
+          <div className="flex justify-between items-center" style={{ height: '56px' }}>
+            <div className="flex items-center gap-12">
+              <div className="flex items-center gap-3">
+                <div className="w-8 h-8 rounded-full" style={{ backgroundColor: '#0F766E' }} />
+                <h1 className="text-lg font-semibold text-stone-100">WealthFlow</h1>
               </div>
-            )}
+              {plan && (
+                <div className="flex gap-12">
+                  <button
+                    onClick={() => setCurrentView('input')}
+                    className={`text-sm font-medium transition ${
+                      currentView === 'input'
+                        ? 'text-emerald-400'
+                        : 'text-stone-400 hover:text-stone-200'
+                    }`}
+                  >
+                    资产
+                  </button>
+                  <button
+                    onClick={() => setCurrentView('comparison')}
+                    className={`text-sm font-medium transition ${
+                      currentView === 'comparison'
+                        ? 'text-emerald-400'
+                        : 'text-stone-400 hover:text-stone-200'
+                    }`}
+                  >
+                    方案
+                  </button>
+                  <button
+                    onClick={() => setCurrentView('plan')}
+                    className={`text-sm font-medium transition ${
+                      currentView === 'plan'
+                        ? 'text-emerald-400'
+                        : 'text-stone-400 hover:text-stone-200'
+                    }`}
+                  >
+                    还款
+                  </button>
+                  <button
+                    onClick={() => setCurrentView('chart')}
+                    className={`text-sm font-medium transition ${
+                      currentView === 'chart'
+                        ? 'text-emerald-400'
+                        : 'text-stone-400 hover:text-stone-200'
+                    }`}
+                  >
+                    图表
+                  </button>
+                </div>
+              )}
+            </div>
           </div>
         </div>
       </nav>
 
       {/* 主内容区 */}
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <main className="max-w-7xl mx-auto px-6 lg:px-16 py-12">
         {currentView === 'input' && (
-          <div className="max-w-4xl mx-auto">
-            <div className="mb-8 text-center">
-              <h2 className="text-3xl font-bold text-gray-900 mb-2">
-                输入您的财务信息
+          <div>
+            <div className="mb-12 flex flex-col items-center gap-3">
+              <h2 className="text-4xl font-semibold text-stone-900" style={{ letterSpacing: '-0.02em' }}>
+                您的财务状况
               </h2>
-              <p className="text-gray-600">
-                填写资产、负债和收支信息，我们将为您生成详细的还款计划
+              <p className="text-base" style={{ color: '#78716C' }}>
+                清晰的财务洞察，从了解现状开始
               </p>
             </div>
             <InputForm onSubmit={handleFormSubmit} />
@@ -139,21 +151,21 @@ export default function Home() {
             <div className="flex gap-3 justify-end">
               <button
                 onClick={handleExportExcel}
-                className="flex items-center gap-2 px-4 py-2 bg-green-600 text-white rounded-md hover:bg-green-700 transition"
+                className="flex items-center gap-2 px-4 py-2 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 transition"
               >
                 <FileSpreadsheet className="w-4 h-4" />
                 导出 Excel
               </button>
               <button
                 onClick={handleExportPDF}
-                className="flex items-center gap-2 px-4 py-2 bg-red-600 text-white rounded-md hover:bg-red-700 transition"
+                className="flex items-center gap-2 px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition"
               >
                 <FileText className="w-4 h-4" />
                 导出 PDF
               </button>
               <button
                 onClick={() => setCurrentView('input')}
-                className="flex items-center gap-2 px-4 py-2 bg-gray-600 text-white rounded-md hover:bg-gray-700 transition"
+                className="flex items-center gap-2 px-4 py-2 bg-stone-700 text-stone-200 rounded-lg hover:bg-stone-600 transition"
               >
                 <Calculator className="w-4 h-4" />
                 重新计算
@@ -167,11 +179,10 @@ export default function Home() {
 
         {currentView === 'chart' && plan && (
           <div className="space-y-6">
-            {/* 导出按钮 */}
             <div className="flex gap-3 justify-end">
               <button
                 onClick={() => setCurrentView('input')}
-                className="flex items-center gap-2 px-4 py-2 bg-gray-600 text-white rounded-md hover:bg-gray-700 transition"
+                className="flex items-center gap-2 px-4 py-2 bg-stone-700 text-stone-200 rounded-lg hover:bg-stone-600 transition"
               >
                 <Calculator className="w-4 h-4" />
                 重新计算
@@ -185,18 +196,17 @@ export default function Home() {
 
         {currentView === 'comparison' && scenarios.length > 0 && (
           <div className="space-y-6">
-            {/* 导出按钮 */}
             <div className="flex gap-3 justify-end">
               <button
                 onClick={handleExportScenarios}
-                className="flex items-center gap-2 px-4 py-2 bg-green-600 text-white rounded-md hover:bg-green-700 transition"
+                className="flex items-center gap-2 px-4 py-2 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 transition"
               >
                 <Download className="w-4 h-4" />
                 导出所有方案
               </button>
               <button
                 onClick={() => setCurrentView('input')}
-                className="flex items-center gap-2 px-4 py-2 bg-gray-600 text-white rounded-md hover:bg-gray-700 transition"
+                className="flex items-center gap-2 px-4 py-2 bg-stone-700 text-stone-200 rounded-lg hover:bg-stone-600 transition"
               >
                 <Calculator className="w-4 h-4" />
                 重新计算
@@ -210,11 +220,10 @@ export default function Home() {
       </main>
 
       {/* 页脚 */}
-      <footer className="bg-white border-t border-gray-200 mt-12">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-          <div className="text-center text-sm text-gray-600">
-            <p>个人资产助手 - 帮助您管理资产、规划财务、追踪还款进度，实现财富自由</p>
-            <p className="mt-1">数据仅供参考，请根据实际情况调整还款计划</p>
+      <footer className="border-t border-stone-200 mt-16" style={{ backgroundColor: '#FAFAF9' }}>
+        <div className="max-w-6xl mx-auto px-6 lg:px-8 py-8">
+          <div className="text-center text-sm text-stone-400">
+            <p>WealthFlow - 帮助您管理资产、规划财务、追踪还款进度，实现财富自由</p>
           </div>
         </div>
       </footer>

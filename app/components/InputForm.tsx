@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { Plus, Trash2, DollarSign, Wallet, TrendingDown, Save } from 'lucide-react';
+import { Plus, Trash2, Calendar } from 'lucide-react';
 import { Asset, Liability, MonthlyIncomeExpense, SpecialIncome } from '@/app/types';
 
 interface InputFormProps {
@@ -18,23 +18,23 @@ const generateId = () => `${nextId++}`;
 
 // 初始数据（组件外部常量，SSR/CSR 一致）
 const initialAssets: Asset[] = [
-  { id: '1', name: '现金', amount: 320000, type: 'cash' },
-  { id: '2', name: '股票', amount: 770000, type: 'stock' },
-  { id: '3', name: '3月底激励', amount: 50000, type: 'bonus', availableDate: '2026-03' },
-  { id: '4', name: '4月底激励', amount: 50000, type: 'bonus', availableDate: '2026-04' },
-  { id: '5', name: '6月激励', amount: 50000, type: 'bonus', availableDate: '2026-06' },
-  { id: '6', name: '外债回收', amount: 100000, type: 'receivable', availableDate: '2026-05' },
-  { id: '7', name: '远期股票', amount: 100000, type: 'stock', availableDate: '2026-06' },
-  { id: '8', name: '老婆支援', amount: 200000, type: 'other', availableDate: '2026-04' },
+  { id: '1', name: '现金及存款', amount: 320000, type: 'cash' },
+  { id: '2', name: '股票投资', amount: 770000, type: 'stock' },
+  { id: '3', name: '其他资产', amount: 550000, type: 'other' },
 ];
 
 const initialLiabilities: Liability[] = [
-  { id: '1', name: '总负债', amount: 2000000 },
+  { id: '1', name: '房屋贷款', amount: 1800000 },
+  { id: '2', name: '其他负债', amount: 200000 },
 ];
 
 const initialIncomeExpense: MonthlyIncomeExpense = {
   monthlyIncome: 41530,
   monthlyExpense: 20000,
+  expenses: [
+    { id: 'e1', name: '房贷还款', amount: 12000 },
+    { id: 'e2', name: '生活费', amount: 8000 },
+  ],
   specialIncomes: [
     { id: '1', name: '年终奖', amount: 400000, month: '2027-01' },
   ],
@@ -176,6 +176,42 @@ export default function InputForm({ onSubmit }: InputFormProps) {
     }));
   };
 
+  // 新增：添加支出项
+  const addExpense = () => {
+    setIncomeExpense(prevExpense => ({
+      ...prevExpense,
+      expenses: [
+        ...(prevExpense.expenses || []),
+        { id: generateId(), name: '新支出', amount: 0 },
+      ],
+    }));
+  };
+
+  // 更新支出项
+  const updateExpense = (id: string, field: keyof { name: string; amount: number }, value: any) => {
+    setIncomeExpense(prevExpense => ({
+      ...prevExpense,
+      expenses: prevExpense.expenses?.map(exp =>
+        exp.id === id ? { ...exp, [field]: value } : exp
+      ),
+    }));
+  };
+
+  // 删除支出项
+  const removeExpense = (id: string) => {
+    setIncomeExpense(prevExpense => ({
+      ...prevExpense,
+      expenses: prevExpense.expenses?.filter(exp => exp.id !== id),
+    }));
+  };
+
+  // 计算支出总额
+  const totalExpenses = (incomeExpense.expenses || []).reduce((sum, exp) => sum + exp.amount, 0);
+  // 更新月支出总额
+  useEffect(() => {
+    setIncomeExpense(prev => ({ ...prev, monthlyExpense: totalExpenses }));
+  }, [totalExpenses]);
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     onSubmit({ assets, liabilities, incomeExpense });
@@ -185,321 +221,341 @@ export default function InputForm({ onSubmit }: InputFormProps) {
   const totalLiabilities = liabilities.reduce((sum, liability) => sum + liability.amount, 0);
   const monthlySavings = incomeExpense.monthlyIncome - incomeExpense.monthlyExpense;
 
+  // 资产类型配置
+  const assetTypeConfig = {
+    cash: { color: '#0F766E', label: '流动资产' },
+    stock: { color: '#1E40AF', label: '权益资产' },
+    receivable: { color: '#78716C', label: '应收款' },
+    bonus: { color: '#78716C', label: '奖金' },
+    other: { color: '#78716C', label: '固定资产' },
+  };
+
   return (
     <form onSubmit={handleSubmit} className="space-y-8">
-      {/* 资产部分 */}
-      <div className="bg-white rounded-lg shadow-md p-6">
-        <div className="flex items-center justify-between mb-4">
-          <h2 className="text-2xl font-bold flex items-center gap-2">
-            <Wallet className="w-6 h-6 text-green-600" />
-            资产
-          </h2>
-          <div className="text-sm text-gray-600">
-            总计: <span className="font-semibold text-green-600">{yuanToWan(totalAssets)}万</span>
-          </div>
-        </div>
-
-        <div className="space-y-3">
-          {assets.map(asset => (
-            <div key={asset.id} className="flex gap-3 items-start">
-              <input
-                type="text"
-                name={`asset-name-${asset.id}`}
-                value={asset.name}
-                onChange={e => updateAsset(asset.id, 'name', e.target.value)}
-                className="flex-1 px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-                placeholder="资产名称…"
-                aria-label={`资产名称`}
-                autoComplete="off"
-              />
-              <div className="flex items-center gap-1">
-                <input
-                  type="number"
-                  name={`asset-amount-${asset.id}`}
-                  inputMode="decimal"
-                  value={yuanToWan(asset.amount)}
-                  onChange={e => updateAsset(asset.id, 'amount', wanToYuan(Number(e.target.value)))}
-                  className="w-28 px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  placeholder="金额…"
-                  step="0.01"
-                  aria-label={`资产金额（万）`}
-                  autoComplete="off"
-                />
-                <span className="text-sm text-gray-500 whitespace-nowrap">万</span>
+      {/* 左右两栏布局 */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        {/* 左栏：资产 */}
+        <div className="bg-white rounded-2xl shadow-sm overflow-hidden border border-stone-200">
+          {/* 资产头部 */}
+          <div className="px-8 space-y-4 pt-8 pb-6">
+            <div className="flex items-center justify-between">
+              <h2 className="text-sm font-semibold uppercase tracking-wider" style={{ color: '#44403C', letterSpacing: '0.1em' }}>资产</h2>
+              <div className="text-2xl font-semibold tabular-nums" style={{ color: '#0F766E' }}>
+                ¥{yuanToWan(totalAssets)}万
               </div>
-              <select
-                name={`asset-type-${asset.id}`}
-                value={asset.type}
-                onChange={e => updateAsset(asset.id, 'type', e.target.value)}
-                className="w-32 px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-                aria-label={`资产类型`}
-              >
-                <option value="cash">现金</option>
-                <option value="stock">股票</option>
-                <option value="receivable">应收款</option>
-                <option value="bonus">奖金</option>
-                <option value="other">其他</option>
-              </select>
-              <input
-                type="month"
-                name={`asset-date-${asset.id}`}
-                value={asset.availableDate || ''}
-                onChange={e => updateAsset(asset.id, 'availableDate', e.target.value)}
-                className="w-36 px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-                placeholder="可用日期…"
-                aria-label={`资产可用日期`}
-              />
-              <button
-                type="button"
-                onClick={() => removeAsset(asset.id)}
-                className="p-2 text-red-600 hover:bg-red-50 rounded-md"
-                aria-label={`删除资产: ${asset.name}`}
-              >
-                <Trash2 className="w-5 h-5" aria-hidden="true" />
-              </button>
             </div>
-          ))}
-          <button
-            type="button"
-            onClick={addAsset}
-            className="w-full py-2 border-2 border-dashed border-gray-300 rounded-md text-gray-600 hover:border-blue-500 hover:text-blue-500 transition flex items-center justify-center gap-2"
-          >
-            <Plus className="w-4 h-4" />
-            添加资产
-          </button>
-        </div>
-      </div>
-
-      {/* 负债部分 */}
-      <div className="bg-white rounded-lg shadow-md p-6">
-        <div className="flex items-center justify-between mb-4">
-          <h2 className="text-2xl font-bold flex items-center gap-2">
-            <TrendingDown className="w-6 h-6 text-red-600" />
-            负债
-          </h2>
-          <div className="text-sm text-gray-600">
-            总计: <span className="font-semibold text-red-600">{yuanToWan(totalLiabilities)}万</span>
+            <div className="h-px" style={{ backgroundColor: '#E7E5E4' }} />
           </div>
-        </div>
 
-        <div className="space-y-3">
-          {liabilities.map(liability => (
-            <div key={liability.id} className="flex gap-3 items-start">
-              <input
-                type="text"
-                name={`liability-name-${liability.id}`}
-                value={liability.name}
-                onChange={e => updateLiability(liability.id, 'name', e.target.value)}
-                className="flex-1 px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-                placeholder="负债名称…"
-                aria-label={`负债名称`}
-                autoComplete="off"
-              />
-              <div className="flex items-center gap-1">
-                <input
-                  type="number"
-                  name={`liability-amount-${liability.id}`}
-                  inputMode="decimal"
-                  value={yuanToWan(liability.amount)}
-                  onChange={e => updateLiability(liability.id, 'amount', wanToYuan(Number(e.target.value)))}
-                  className="w-28 px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  placeholder="金额…"
-                  step="0.01"
-                  aria-label={`负债金额（万）`}
-                  autoComplete="off"
-                />
-                <span className="text-sm text-gray-500 whitespace-nowrap">万</span>
-              </div>
-              <input
-                type="number"
-                name={`liability-rate-${liability.id}`}
-                inputMode="decimal"
-                value={liability.interestRate || ''}
-                onChange={e => updateLiability(liability.id, 'interestRate', Number(e.target.value))}
-                className="w-32 px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-                placeholder="年利率%…"
-                step="0.1"
-                aria-label={`负债年利率`}
-                autoComplete="off"
-              />
-              <button
-                type="button"
-                onClick={() => removeLiability(liability.id)}
-                className="p-2 text-red-600 hover:bg-red-50 rounded-md"
-                aria-label={`删除负债: ${liability.name}`}
-              >
-                <Trash2 className="w-5 h-5" aria-hidden="true" />
-              </button>
+          {/* 资产列表 */}
+          <div className="p-6">
+            <div className="space-y-3">
+              {assets.map(asset => {
+                const config = assetTypeConfig[asset.type] || assetTypeConfig.other;
+                return (
+                  <div
+                    key={asset.id}
+                    className="group flex items-center justify-between gap-4 py-0 px-4 h-14 rounded-xl hover:shadow-sm transition cursor-pointer"
+                    style={{ backgroundColor: '#F5F5F4' }}
+                    onClick={() => document.getElementById(`asset-amount-${asset.id}`)?.focus()}
+                  >
+                    {/* 图标 */}
+                    <div
+                      className="w-9 h-9 rounded-full flex-shrink-0"
+                      style={{ backgroundColor: config.color }}
+                    />
+
+                    {/* 信息 */}
+                    <div className="flex-1 min-w-0 flex flex-col justify-center" style={{ gap: '2px' }}>
+                      <div className="text-base font-medium" style={{ color: '#1C1917' }}>{asset.name}</div>
+                      <div className="text-xs" style={{ color: '#78716C' }}>{config.label}</div>
+                    </div>
+
+                    {/* 金额输入 */}
+                    <input
+                      id={`asset-amount-${asset.id}`}
+                      type="number"
+                      inputMode="decimal"
+                      value={yuanToWan(asset.amount)}
+                      onChange={e => updateAsset(asset.id, 'amount', wanToYuan(Number(e.target.value)))}
+                      className="w-24 bg-transparent border-none focus:outline-none text-base font-semibold tabular-nums text-right"
+                      style={{ color: config.color }}
+                      step="0.01"
+                      onClick={e => e.stopPropagation()}
+                    />
+
+                    {/* 编辑控件（hover时显示） */}
+                    <div className="hidden group-hover:flex items-center gap-2">
+                      <select
+                        value={asset.type}
+                        onChange={e => updateAsset(asset.id, 'type', e.target.value)}
+                        className="px-2 py-1 bg-white border border-stone-200 rounded text-xs text-stone-600 focus:outline-none focus:ring-1 focus:ring-emerald-600"
+                        onClick={e => e.stopPropagation()}
+                      >
+                        <option value="cash">流动资产</option>
+                        <option value="stock">权益资产</option>
+                        <option value="receivable">应收款</option>
+                        <option value="bonus">奖金</option>
+                        <option value="other">固定资产</option>
+                      </select>
+                      <button
+                        type="button"
+                        onClick={(e) => { e.stopPropagation(); removeAsset(asset.id); }}
+                        className="p-1.5 text-stone-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
             </div>
-          ))}
-          <button
-            type="button"
-            onClick={addLiability}
-            className="w-full py-2 border-2 border-dashed border-gray-300 rounded-md text-gray-600 hover:border-blue-500 hover:text-blue-500 transition flex items-center justify-center gap-2"
-          >
-            <Plus className="w-4 h-4" />
-            添加负债
-          </button>
-        </div>
-      </div>
 
-      {/* 月度收支部分 */}
-      <div className="bg-white rounded-lg shadow-md p-6">
-        <h2 className="text-2xl font-bold flex items-center gap-2 mb-4">
-          <DollarSign className="w-6 h-6 text-blue-600" />
-          月度收支
-        </h2>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
-          <div>
-            <label htmlFor="monthly-income" className="block text-sm font-medium text-gray-700 mb-2">
-              月税后收入
-            </label>
-            <input
-              id="monthly-income"
-              type="number"
-              name="monthlyIncome"
-              inputMode="decimal"
-              value={incomeExpense.monthlyIncome}
-              onChange={e =>
-                setIncomeExpense({ ...incomeExpense, monthlyIncome: Number(e.target.value) })
-              }
-              className="w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-              placeholder="月税后收入金额…"
-              autoComplete="off"
-            />
-          </div>
-          <div>
-            <label htmlFor="monthly-expense" className="block text-sm font-medium text-gray-700 mb-2">
-              月支出
-            </label>
-            <input
-              id="monthly-expense"
-              type="number"
-              name="monthlyExpense"
-              inputMode="decimal"
-              value={incomeExpense.monthlyExpense}
-              onChange={e =>
-                setIncomeExpense({ ...incomeExpense, monthlyExpense: Number(e.target.value) })
-              }
-              className="w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-              placeholder="月支出金额…"
-              autoComplete="off"
-            />
-          </div>
-        </div>
-
-        <div className="bg-blue-50 rounded-md p-3 mb-4">
-          <div className="text-sm text-gray-600">月储蓄能力</div>
-          <div className="text-2xl font-bold text-blue-600">
-            ¥{monthlySavings.toLocaleString()}
-          </div>
-        </div>
-
-        {/* 特殊收入 */}
-        <div className="mt-6">
-          <h3 className="text-lg font-semibold mb-3">特殊收入</h3>
-          <div className="space-y-3">
-            {incomeExpense.specialIncomes?.map(income => (
-              <div key={income.id} className="flex gap-3 items-start">
-                <input
-                  type="text"
-                  name={`income-name-${income.id}`}
-                  value={income.name}
-                  onChange={e => updateSpecialIncome(income.id, 'name', e.target.value)}
-                  className="flex-1 px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  placeholder="收入名称…"
-                  aria-label={`收入名称`}
-                  autoComplete="off"
-                />
-                <div className="flex items-center gap-1">
-                  <input
-                    type="number"
-                    name={`income-amount-${income.id}`}
-                    inputMode="decimal"
-                    value={yuanToWan(income.amount)}
-                    onChange={e => updateSpecialIncome(income.id, 'amount', wanToYuan(Number(e.target.value)))}
-                    className="w-28 px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-                    placeholder="金额…"
-                    step="0.01"
-                    aria-label={`收入金额（万）`}
-                    autoComplete="off"
-                  />
-                  <span className="text-sm text-gray-500 whitespace-nowrap">万</span>
-                </div>
-                <input
-                  type="month"
-                  name={`income-month-${income.id}`}
-                  value={income.month}
-                  onChange={e => updateSpecialIncome(income.id, 'month', e.target.value)}
-                  className="w-36 px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  aria-label={`收入月份`}
-                />
-                <button
-                  type="button"
-                  onClick={() => removeSpecialIncome(income.id)}
-                  className="p-2 text-red-600 hover:bg-red-50 rounded-md"
-                  aria-label={`删除特殊收入: ${income.name}`}
-                >
-                  <Trash2 className="w-5 h-5" aria-hidden="true" />
-                </button>
-              </div>
-            ))}
+            {/* 添加资产按钮 */}
             <button
               type="button"
-              onClick={addSpecialIncome}
-              className="w-full py-2 border-2 border-dashed border-gray-300 rounded-md text-gray-600 hover:border-blue-500 hover:text-blue-500 transition flex items-center justify-center gap-2"
+              onClick={addAsset}
+              className="w-full mt-4 h-12 border rounded-xl text-stone-500 hover:border-stone-300 hover:text-stone-700 transition flex items-center justify-center gap-2 font-medium text-sm"
+              style={{ borderColor: '#D6D3D1', borderWidth: '1.5px' }}
             >
               <Plus className="w-4 h-4" />
-              添加特殊收入
+              添加资产
             </button>
           </div>
         </div>
-      </div>
 
-      {/* 净资产概览 */}
-      <div className="bg-gradient-to-r from-blue-500 to-purple-600 rounded-lg shadow-md p-6 text-white">
-        <h3 className="text-lg font-semibold mb-3">净资产概览</h3>
-        <div className="grid grid-cols-3 gap-4">
-          <div>
-            <div className="text-sm opacity-90">总资产</div>
-            <div className="text-2xl font-bold">{yuanToWan(totalAssets)}万</div>
+        {/* 右栏：负债 + 收支 */}
+        <div className="space-y-8">
+          {/* 负债卡片 */}
+          <div className="bg-white rounded-2xl shadow-sm overflow-hidden border border-stone-200">
+            {/* 负债头部 */}
+            <div className="px-8 space-y-4 pt-8 pb-6">
+              <div className="flex items-center justify-between">
+                <h2 className="text-sm font-semibold uppercase tracking-wider" style={{ color: '#44403C', letterSpacing: '0.1em' }}>负债</h2>
+                <div className="text-2xl font-semibold tabular-nums" style={{ color: '#C2410C' }}>
+                  ¥{yuanToWan(totalLiabilities)}万
+                </div>
+              </div>
+              <div className="h-px" style={{ backgroundColor: '#E7E5E4' }} />
+            </div>
+
+            {/* 负债列表 */}
+            <div className="p-6">
+              <div className="space-y-3">
+                {liabilities.map((liability, index) => (
+                  <div
+                    key={liability.id}
+                    className="group flex items-center justify-between gap-4 py-0 px-4 h-14 rounded-xl hover:shadow-sm transition cursor-pointer"
+                    style={{ backgroundColor: '#F5F5F4' }}
+                    onClick={() => document.getElementById(`liability-name-${liability.id}`)?.focus()}
+                  >
+                    {/* 图标 */}
+                    <div className="w-9 h-9 rounded-full flex-shrink-0" style={{ backgroundColor: '#C2410C' }} />
+
+                    {/* 信息 */}
+                    <div className="flex-1 min-w-0 flex flex-col justify-center" style={{ gap: '2px' }}>
+                      <input
+                        id={`liability-name-${liability.id}`}
+                        type="text"
+                        value={liability.name}
+                        onChange={e => updateLiability(liability.id, 'name', e.target.value)}
+                        className="w-full bg-transparent border-none focus:outline-none text-base font-medium p-0"
+                        style={{ color: '#1C1917' }}
+                        onClick={e => e.stopPropagation()}
+                      />
+                      <div className="text-xs" style={{ color: '#78716C' }}>{index === 0 ? '房贷' : '消费贷'}</div>
+                    </div>
+
+                    {/* 金额 */}
+                    <input
+                      id={`liability-amount-${liability.id}`}
+                      type="number"
+                      inputMode="decimal"
+                      value={yuanToWan(liability.amount)}
+                      onChange={e => updateLiability(liability.id, 'amount', wanToYuan(Number(e.target.value)))}
+                      className="w-24 bg-transparent border-none focus:outline-none text-base font-semibold tabular-nums text-right"
+                      style={{ color: '#C2410C' }}
+                      step="0.01"
+                      onClick={e => e.stopPropagation()}
+                    />
+
+                    {/* 删除按钮（hover时显示） */}
+                    <button
+                      type="button"
+                      onClick={(e) => { e.stopPropagation(); removeLiability(liability.id); }}
+                      className="hidden group-hover:block p-1.5 text-stone-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                ))}
+              </div>
+
+              {/* 添加负债按钮 */}
+              <button
+                type="button"
+                onClick={addLiability}
+                className="w-full mt-4 h-12 border-2 rounded-xl text-stone-500 hover:border-stone-300 hover:text-stone-700 transition flex items-center justify-center gap-2 font-medium text-sm"
+                style={{ borderColor: '#D6D3D1' }}
+              >
+                <Plus className="w-4 h-4" />
+                添加负债
+              </button>
+            </div>
           </div>
-          <div>
-            <div className="text-sm opacity-90">总负债</div>
-            <div className="text-2xl font-bold">{yuanToWan(totalLiabilities)}万</div>
+
+          {/* 收支卡片 */}
+          <div className="bg-white rounded-2xl shadow-sm overflow-hidden border border-stone-200">
+            {/* 收支头部 */}
+            <div className="px-8 space-y-4 pt-8 pb-6">
+              <h2 className="text-sm font-semibold uppercase tracking-wider" style={{ color: '#44403C', letterSpacing: '0.1em' }}>月度收支</h2>
+              <div className="h-px" style={{ backgroundColor: '#E7E5E4' }} />
+            </div>
+
+            <div className="p-8 space-y-6">
+              {/* 储蓄卡片 */}
+              <div className="flex items-center justify-between p-5 rounded-xl border" style={{ backgroundColor: '#F0FDFA', borderColor: '#0F766E30' }}>
+                <div className="space-y-1">
+                  <div className="text-sm font-medium" style={{ color: '#0F766E' }}>月储蓄能力</div>
+                  <div className="text-xs text-stone-500">储蓄率 {((monthlySavings / incomeExpense.monthlyIncome) * 100).toFixed(1)}%</div>
+                </div>
+                <div className="text-2xl font-semibold tabular-nums" style={{ color: '#0F766E' }}>
+                  ¥{monthlySavings.toLocaleString()}
+                </div>
+              </div>
+
+              {/* 月收入 */}
+              <div className="space-y-2">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs text-stone-500">月收入</span>
+                  <span className="text-xl font-semibold tabular-nums" style={{ color: '#0F766E' }}>
+                    ¥{incomeExpense.monthlyIncome.toLocaleString()}
+                  </span>
+                </div>
+              </div>
+
+              {/* 月支出 */}
+              <div className="space-y-2">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs text-stone-500">月支出</span>
+                  <span className="text-xl font-semibold tabular-nums" style={{ color: '#C2410C' }}>
+                    ¥{incomeExpense.monthlyExpense.toLocaleString()}
+                  </span>
+                </div>
+
+                {/* 支出明细 */}
+                <div className="mt-3 space-y-2">
+                  {(incomeExpense.expenses || []).map(expense => (
+                    <div
+                      key={expense.id}
+                      className="group flex items-center justify-between gap-2 py-0 px-3 h-10 rounded-lg"
+                      style={{ backgroundColor: '#FEF3F7' }}
+                    >
+                      <input
+                        type="text"
+                        value={expense.name}
+                        onChange={e => updateExpense(expense.id, 'name', e.target.value)}
+                        className="flex-1 bg-transparent border-none focus:outline-none text-sm p-0"
+                        style={{ color: '#1C1917' }}
+                      />
+                      <div className="flex items-center gap-2">
+                        <input
+                          type="number"
+                          inputMode="decimal"
+                          value={expense.amount}
+                          onChange={e => updateExpense(expense.id, 'amount', Number(e.target.value))}
+                          className="w-20 bg-transparent border-none focus:outline-none text-right text-sm font-medium tabular-nums p-0"
+                          style={{ color: '#C2410C' }}
+                        />
+                        <button
+                          type="button"
+                          onClick={() => removeExpense(expense.id)}
+                          className="hidden group-hover:block p-1 text-stone-400 hover:text-red-600"
+                        >
+                          <Trash2 className="w-3 h-3" />
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                  <button
+                    type="button"
+                    onClick={addExpense}
+                    className="w-full h-9 border rounded-lg text-stone-500 hover:bg-stone-50 transition flex items-center justify-center gap-1 text-xs"
+                    style={{ borderColor: '#D6D3D1' }}
+                  >
+                    <Plus className="w-3 h-3" />
+                    添加支出项
+                  </button>
+                </div>
+              </div>
+            </div>
           </div>
-          <div>
-            <div className="text-sm opacity-90">净资产</div>
-            <div className={`text-2xl font-bold ${totalAssets - totalLiabilities >= 0 ? 'text-green-300' : 'text-red-300'}`}>
-              {yuanToWan(totalAssets - totalLiabilities)}万
+
+          {/* 净资产卡片 */}
+          <div className="rounded-2xl border overflow-hidden" style={{ backgroundColor: '#F0FDFA', borderColor: '#0F766E20' }}>
+            <div className="px-8 py-6 border-b" style={{ borderColor: '#0F766E20' }}>
+              <h3 className="text-sm font-semibold uppercase tracking-wider" style={{ color: '#0F766E' }}>净资产</h3>
+            </div>
+            <div className="p-8">
+              <div className="space-y-6">
+                {/* 总资产 */}
+                <div className="flex items-center justify-between">
+                  <span className="text-sm text-stone-600">总资产</span>
+                  <span className="text-xl font-semibold tabular-nums" style={{ color: '#34D399' }}>
+                    {yuanToWan(totalAssets)}万
+                  </span>
+                </div>
+                {/* 总负债 */}
+                <div className="flex items-center justify-between">
+                  <span className="text-sm text-stone-600">总负债</span>
+                  <span className="text-xl font-semibold tabular-nums" style={{ color: '#F87171' }}>
+                    {yuanToWan(totalLiabilities)}万
+                  </span>
+                </div>
+                {/* 分隔线 */}
+                <div className="h-px" style={{ backgroundColor: '#CCFBF1' }} />
+                {/* 净资产 */}
+                <div className="flex items-center justify-between">
+                  <span className="text-base font-semibold text-stone-900">净资产</span>
+                  <span className="text-3xl font-semibold tabular-nums text-stone-900">
+                    {yuanToWan(totalAssets - totalLiabilities)}万
+                  </span>
+                </div>
+              </div>
             </div>
           </div>
         </div>
       </div>
 
-      {/* 自动保存提示和清除按钮 */}
-      <div className="flex items-center justify-between bg-blue-50 rounded-lg p-4">
-        <div className="flex items-center gap-2 text-sm text-blue-700">
-          <Save className="w-4 h-4" />
-          <span>数据已自动保存到浏览器</span>
+      {/* 操作栏 */}
+      <div className="flex flex-wrap items-center gap-4">
+        {/* 自动保存提示 */}
+        <div className="flex items-center gap-2 text-xs rounded-lg px-4 py-2.5" style={{ backgroundColor: '#F5F5F4', color: '#78716C' }}>
+          <div className="w-3.5 h-3.5 rounded-full" style={{ backgroundColor: '#0F766E' }} />
+          <span>已自动保存</span>
         </div>
+
+        <div className="flex-1" />
+
+        {/* 清除按钮 */}
         <button
           type="button"
           onClick={handleClearData}
-          className="px-4 py-2 text-sm text-red-600 hover:bg-red-50 rounded-md transition"
+          className="h-12 px-6 text-sm text-stone-500 hover:bg-stone-50 rounded-xl transition font-medium border"
+          style={{ borderColor: '#D6D3D1' }}
         >
-          清除所有数据
+          清除数据
+        </button>
+
+        {/* 计算按钮 */}
+        <button
+          type="submit"
+          className="h-11 px-6 rounded-xl font-semibold text-sm border-2 transition hover:bg-stone-50"
+          style={{ backgroundColor: '#F5F5F4', borderColor: '#0F766E', color: '#0F766E' }}
+        >
+          生成还款计划
         </button>
       </div>
-
-      {/* 提交按钮 */}
-      <button
-        type="submit"
-        className="w-full bg-blue-600 text-white py-3 rounded-lg font-semibold hover:bg-blue-700 transition shadow-md"
-      >
-        计算还款计划
-      </button>
     </form>
   );
 }
